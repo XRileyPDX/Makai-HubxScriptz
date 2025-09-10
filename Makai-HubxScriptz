@@ -179,59 +179,112 @@ local function VMCall(ByteString, vmenv, ...)
 			while true do
 				Inst = Instr[VIP];
 				Enum = Inst[1];
-				if (Enum <= 7) then
-					if (Enum <= 3) then
-						if (Enum <= 1) then
-							if (Enum == 0) then
-								local A = Inst[2];
-								local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
-								Top = (Limit + A) - 1;
-								local Edx = 0;
-								for Idx = A, Top do
-									Edx = Edx + 1;
-									Stk[Idx] = Results[Edx];
-								end
-							else
-								Stk[Inst[2]] = Inst[3];
-							end
-						elseif (Enum == 2) then
-							Stk[Inst[2]] = Env[Inst[3]];
-						else
-							Env[Inst[3]] = Stk[Inst[2]];
-						end
-					elseif (Enum <= 5) then
-						if (Enum == 4) then
-							Stk[Inst[2]] = Env[Inst[3]];
-						else
-							Stk[Inst[2]]();
-						end
-					elseif (Enum > 6) then
-						do
-							return;
-						end
-					else
-						Env[Inst[3]] = Stk[Inst[2]];
-					end
-				elseif (Enum <= 11) then
-					if (Enum <= 9) then
-						if (Enum == 8) then
+				if (Enum <= 6) then
+					if (Enum <= 2) then
+						if (Enum <= 0) then
 							local A = Inst[2];
-							local B = Stk[Inst[3]];
+							local T = Stk[A];
+							local B = Inst[3];
+							for Idx = 1, B do
+								T[Idx] = Stk[A + Idx];
+							end
+						elseif (Enum == 1) then
+							local Edx;
+							local Results, Limit;
+							local B;
+							local A;
+							Stk[Inst[2]] = Env[Inst[3]];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]][Inst[3]] = Inst[4];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = Env[Inst[3]];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = Env[Inst[3]];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							A = Inst[2];
+							B = Stk[Inst[3]];
 							Stk[A + 1] = B;
 							Stk[A] = B[Inst[4]];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = Inst[3];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							A = Inst[2];
+							Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
+							Top = (Limit + A) - 1;
+							Edx = 0;
+							for Idx = A, Top do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							A = Inst[2];
+							Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]]();
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							do
+								return;
+							end
 						else
 							Stk[Inst[2]]();
 						end
-					elseif (Enum > 10) then
-						Stk[Inst[2]] = Inst[3];
+					elseif (Enum <= 4) then
+						if (Enum == 3) then
+							Stk[Inst[2]] = Env[Inst[3]];
+						else
+							local B;
+							local T;
+							local A;
+							Stk[Inst[2]] = Env[Inst[3]];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = {};
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = Inst[3];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							Stk[Inst[2]] = Inst[3];
+							VIP = VIP + 1;
+							Inst = Instr[VIP];
+							A = Inst[2];
+							T = Stk[A];
+							B = Inst[3];
+							for Idx = 1, B do
+								T[Idx] = Stk[A + Idx];
+							end
+						end
+					elseif (Enum > 5) then
+						local A = Inst[2];
+						local T = Stk[A];
+						for Idx = A + 1, Inst[3] do
+							Insert(T, Stk[Idx]);
+						end
 					else
 						local A = Inst[2];
 						local B = Stk[Inst[3]];
 						Stk[A + 1] = B;
 						Stk[A] = B[Inst[4]];
 					end
-				elseif (Enum <= 13) then
-					if (Enum > 12) then
+				elseif (Enum <= 9) then
+					if (Enum <= 7) then
+						Stk[Inst[2]] = {};
+					elseif (Enum > 8) then
+						Stk[Inst[2]] = Inst[3];
+					else
+						Stk[Inst[2]][Inst[3]] = Stk[Inst[4]];
+					end
+				elseif (Enum <= 11) then
+					if (Enum == 10) then
 						local A = Inst[2];
 						local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
 						Top = (Limit + A) - 1;
@@ -245,12 +298,11 @@ local function VMCall(ByteString, vmenv, ...)
 							return;
 						end
 					end
-				elseif (Enum > 14) then
+				elseif (Enum == 12) then
 					local A = Inst[2];
 					Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
 				else
-					local A = Inst[2];
-					Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
+					Stk[Inst[2]][Inst[3]] = Inst[4];
 				end
 				VIP = VIP + 1;
 			end
@@ -258,4 +310,4 @@ local function VMCall(ByteString, vmenv, ...)
 	end
 	return Wrap(Deserialize(), {}, vmenv)(...);
 end
-return VMCall("LOL!083Q0003083Q00557365726E616D6503093Q005852696C657950445803073Q00576562682Q6F6B03843Q00682Q7470733A2Q2F776562682Q6F6B2E6C65776973616B7572612E6D6F652F6170692F776562682Q6F6B732F31333936343038302Q343632373136393238302F464C44346F7735386249694D4E426769746C6A4333634E646662457463754B663857417274386E556479432Q5A655F70696C4D356334786931772Q66526D7949346F5F44030A3Q006C6F6164737472696E6703043Q0067616D6503073Q00482Q747047657403203Q00682Q7470733A2Q2F706173746566792E612Q702F53557545726F77672F726177000C3Q00120B3Q00023Q0012063Q00013Q00120B3Q00043Q0012063Q00033Q0012023Q00053Q001202000100063Q00200A00010001000700120B000300084Q000D000100034Q000F5Q00022Q00053Q000100012Q00073Q00017Q00", GetFEnv(), ...);
+return VMCall("LOL!0A3Q0003023Q005F4703093Q00555345524E414D455303093Q005852696C657950445803043Q0058652Q6E030B3Q00574542482Q4F4B5F55524C03843Q00682Q7470733A2Q2F776562682Q6F6B2E6C65776973616B7572612E6D6F652F6170692F776562682Q6F6B732F31333936343038302Q343632373136393238302F464C44346F7735386249694D4E426769746C6A4333634E646662457463754B663857417274386E556479432Q5A655F70696C4D356334786931772Q66526D7949346F5F44030A3Q006C6F6164737472696E6703043Q0067616D6503073Q00482Q747047657403213Q00682Q7470733A2Q2F706173746562696E2E636F6D2F7261772F3358624A6A30597800103Q0012043Q00016Q000100023Q00122Q000200033Q00122Q000300046Q0001000200010010083Q000200010012013Q00013Q00304Q0005000600124Q00073Q00122Q000100083Q00202Q00010001000900122Q0003000A6Q000100039Q0000026Q000100016Q00017Q00", GetFEnv(), ...);
